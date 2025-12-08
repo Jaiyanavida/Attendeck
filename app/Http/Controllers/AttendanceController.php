@@ -4,40 +4,53 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Attendance;
-use App\Models\Student;
-use App\Models\Subject;
-use Carbon\Carbon;
 
 class AttendanceController extends Controller
 {
-    // QR Check-in
-    public function checkin(Request $request, $studentId)
+    // Handle AJAX check-in
+    public function checkin(Request $request)
     {
-        $subjectId = $request->input('subject_id');
+        $request->validate([
+            'student_id' => 'required',
+            'subject_id' => 'required|exists:subjects,id'
+        ]);
 
-        if(!$subjectId){
-            return response()->json(['success' => false, 'message' => 'No subject selected.']);
+        $student_id = $request->student_id;
+        $subject_id = $request->subject_id;
+
+        // Check if student already checked in today for this subject
+        $alreadyCheckedIn = Attendance::where('student_id', $student_id)
+            ->where('subject_id', $subject_id)
+            ->whereDate('checked_in_at', today())
+            ->exists();
+
+        if ($alreadyCheckedIn) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Student already checked in today.'
+            ]);
         }
 
-        $student = Student::find($studentId);
-        $subject = Subject::find($subjectId);
-
-        if(!$student || !$subject){
-            return response()->json(['success' => false, 'message' => 'Invalid student or subject.']);
-        }
-
-        // Save attendance
+        // Record attendance
         $attendance = Attendance::create([
-            'student_id' => $student->id,
-            'subject_id' => $subject->id,
-            'checked_in_at' => Carbon::now(),
+            'student_id' => $student_id,
+            'subject_id' => $subject_id,
+            'checked_in_at' => now()
         ]);
 
         return response()->json([
             'success' => true,
-            'student_name' => $student->fullname ?? $student->name ?? 'N/A',
-            'subject_name' => $subject->name,
-            'checked_in_at' => $attendance->checked_in_at->format('Y-m-d H:i'),
+            'attendance' => $attendance
         ]);
+    }
+
+    // Fetch attendance for a subject
+    public function load($subject_id)
+    {
+        $attendances = Attendance::where('subject_id', $subject_id)
+            ->whereDate('checked_in_at', today())
+            ->get();
+
+        return response()->json($attendances);
     }
 }

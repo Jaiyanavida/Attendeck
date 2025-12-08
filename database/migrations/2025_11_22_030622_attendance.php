@@ -12,12 +12,14 @@ return new class extends Migration
     public function up(): void
     {
     Schema::create('attendances', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('user_id')->constrained()->onDelete('cascade');
-    $table->foreignId('subject_id')->constrained()->onDelete('cascade');
-    $table->timestamp('checked_in_at');
-    $table->timestamps();
-});
+        $table->id();
+        $table->unsignedBigInteger('student_id');
+        $table->unsignedBigInteger('subject_id');
+        $table->date('date');
+        $table->time('time_in')->nullable();
+        $table->time('time_out')->nullable();
+        $table->timestamps();
+    });
     }
 
     /**
@@ -25,5 +27,5 @@ return new class extends Migration
      */
     public function down(): void
     {
-    Schema::dropIfExists('attendance');    }
+    Schema::dropIfExists('attendances');    }
 };

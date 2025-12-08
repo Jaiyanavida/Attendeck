@@ -12,7 +12,7 @@ class Attendance extends Model
         'checked_in_at',
     ];
 
-    public $timestamps = false; // if you don’t use created_at/updated_at
+    public $timestamps = false; // enable timestamps
 
     public function student()
     {

@@ -16,7 +16,7 @@ class TeacherAuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'fullname' => 'required',
+            'email' => 'required',
             'password' => 'required',
         ]);
 
@@ -24,7 +24,7 @@ class TeacherAuthController extends Controller
             return redirect()->route('teacher.dashboard');
         }
 
-        return back()->withErrors(['fullname' => 'Invalid credentials']);
+        return back()->withErrors(['email' => 'Invalid credentials']);
     }
 
     public function logout()

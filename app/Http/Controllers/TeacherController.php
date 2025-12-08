@@ -6,6 +6,9 @@ use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Attendance;
+use App\Models\Student;
+
 
 class TeacherController extends Controller
 {
@@ -30,7 +33,7 @@ class TeacherController extends Controller
         ]);
 
         // Log in using default guard
-        Auth::login($teacher);
+       Auth::guard('teacher')->login($teacher);
 
         return redirect()->route('teacher.dashboard');
     }
@@ -39,11 +42,11 @@ class TeacherController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'fullname' => 'required|string',
+            'email' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        $teacher = Teacher::where('fullname', $request->fullname)->first();
+        $teacher = Teacher::where('email', $request->email)->first();
 
         if (!$teacher) {
             return back()->withErrors(['login' => 'Full name not found'])->withInput();
@@ -53,10 +56,21 @@ class TeacherController extends Controller
             return back()->withErrors(['login' => 'Password incorrect'])->withInput();
         }
 
-        Auth::login($teacher);
+        Auth::guard('teacher')->login($teacher);
+        $request->session()->regenerate();
 
         return redirect()->route('teacher.dashboard');
     }
+
+    public function registerSubject()
+{
+    if (Auth::check()) {
+        return redirect()->route('teacher.dashboard'); // already logged in
+    }
+
+    return redirect()->route('login'); // not logged in
+}
+
 
     // Show registration form
     public function showRegister()
@@ -87,12 +101,48 @@ class TeacherController extends Controller
     return view('teacher.dashboard', compact('teacher', 'subjects'));
 }
 
-
-
-    // Logout
-    public function logout()
+    // Fetch attendance for a subject
+    public function getAttendance($subjectId)
     {
-        Auth::logout();
-        return redirect()->route('login');
+        // Join with students to get full name
+        $attendances = Attendance::where('subject_id', $subjectId)
+            ->join('students', 'attendances.student_id', '=', 'students.id')
+            ->select('students.fullname as student_name', 'attendances.checked_in_at')
+            ->get();
+
+        return response()->json($attendances);
     }
+
+    // Check-in endpoint
+    public function checkin(Request $request)
+{
+    $request->validate([
+        'student_id' => 'required',
+        'subject_id' => 'required',
+    ]);
+
+    $attendance = Attendance::updateOrCreate(
+        [
+            'student_id' => $request->student_id,
+            'subject_id' => $request->subject_id,
+        ],
+        [
+            'checked_in_at' => now()
+        ]
+    );
+
+    return response()->json(['success' => true, 'attendance' => $attendance]);
 }
+
+    public function logout(Request $request)
+{
+    Auth::guard('teacher')->logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('teacher.login');
+}
+
+}
+

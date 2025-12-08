@@ -38,12 +38,25 @@
       <a href="{{ route('home') }}" class="mr-5 hover:text-blue-900 hover:font-black">Home</a>
       <a href=#about class="mr-5 hover:text-blue-900 hover:font-black">About</a>
       <a href=#features class="mr-5 hover:text-blue-900 hover:font-black">Features</a>
+      <div class="flex justify-end mb-1">
+      <form method="POST" action="{{ route('teacher.logout') }}">
+        @csrf
+        <button class="bg-red-400 text-white px-2 py-1 rounded hover:bg-red-500">
+            Logout
+        </button>
+          </form>
+      </div>
+
     </nav>
     </nav>
   </div>
 </header>
 
+    {{ $slot ?? '' }}
+
     @yield('content')
+
+    @stack('scripts')
 
 <footer class="text-gray-300 body-font bg-gray-800">
   <div class="container px-5 py-8 mx-auto flex flex-col sm:flex-row items-center">

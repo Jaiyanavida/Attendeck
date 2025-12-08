@@ -13,8 +13,8 @@
                       Get your QR code
                   </a>
                   
-                  <a href="{{ route('teacher.subjects.create') }}"
-                    class="ml-4 inline-flex text-gray-400 border-2 border-blue-900 bg-blue-900 py-2 px-6 focus:outline-none hover:bg-gray-200 hover:text-white rounded-3xl text-lg">
+                  <a href="{{ route('register.subject') }}"
+                    class="ml-4 inline-flex text-gray-400 border-2 border-blue-900 bg-blue-900 py-2 px-6 focus:outline-none hover:bg-gray-200 hover:text-white rounded-3xl text-lg btn btn-primary">
                       Register a subject
                   </a>
               </div>
