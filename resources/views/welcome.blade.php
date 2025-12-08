@@ -8,7 +8,7 @@
                 <h1 class="title-font sm:text-4xl text-3xl mb-4 font-bold text-blue-900">AttenDeck:<br>check attendance easily.</h1>
                 <p class="leading-relaxed mb-8">Say goodbye to roll calls! AttenDeck makes attendance smart and effortless with quick QR code scans—fast, reliable, and eco-friendly.</p>
                 <div class="flex justify-center">
-                  <a href="/register" 
+                  <a href="{{ route('register_subject') }}" 
                     class="inline-flex text-blue-900 border-2 border-blue-900 rounded-3xl py-2 px-6 focus:outline-none hover:bg-gray-200 text-lg">
                       Get your QR code
                   </a>

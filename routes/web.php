@@ -36,7 +36,7 @@ Route::get('/qr-code', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::view('/register_subject', 'auth.register_subject')->name('register_subject');
+Route::view('/get_qr', 'register')->name('register_subject');
 
 Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
 Route::get('/register/success/{id}', [RegisterController::class, 'success'])->name('register.success');
