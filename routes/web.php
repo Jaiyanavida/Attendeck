@@ -6,6 +6,7 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\TeacherAttendanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -101,4 +102,10 @@ Route::prefix('teacher')->middleware('auth:teacher')->group(function () {
 
     // Logout
     Route::post('/logout', [TeacherController::class, 'logout'])->name('teacher.logout');
+
+    Route::get(
+    '/teacher/attendance/{subject}/download',
+    [TeacherAttendanceController::class, 'downloadAttendance']
+)->name('teacher.attendance.download');
+
 });

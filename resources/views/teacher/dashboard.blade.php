@@ -51,6 +51,12 @@
             {{-- Camera Preview --}}
             <div id="preview" class="w-full max-w-md border rounded shadow mb-4"></div>
             
+            <button
+            onclick="downloadAttendance()"
+            class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 ml-2">
+            Download Excel
+        </button>
+        
             {{-- Attendance Table --}}
             <table class="table-auto w-full max-w-md border border-gray-300">
                 <thead class="bg-gray-100">
